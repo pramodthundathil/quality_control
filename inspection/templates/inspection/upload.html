@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white text-center py-4 border-0">
+                    <h3 class="mb-0 fw-bold"><i class="fas fa-cloud-upload-alt me-2"></i>Batch AI Inspection</h3>
+                    <p class="mb-0 mt-2 text-white-50">Upload multiple item images for instant AI defect analysis</p>
+                </div>
+                
+                <div class="card-body p-5 bg-white">
+                    <!-- Instructions Section -->
+                    <div class="alert alert-primary bg-primary bg-opacity-10 border-0 shadow-sm mb-4 rounded-3 p-4">
+                        <h5 class="alert-heading fw-bold mb-3 text-primary"><i class="fas fa-info-circle me-2"></i>How it works</h5>
+                        <ol class="mb-0 ps-3 text-dark" style="line-height: 1.8;">
+                            <li>Select or drag-and-drop multiple images (JPG or PNG) of the items you wish to inspect.</li>
+                            <li>Click the <strong class="text-primary">"Upload and Analyze"</strong> button.</li>
+                            <li>Please wait a moment while our AI model evaluates each image individually.</li>
+                            <li>The results will be displayed, automatically categorizing <strong>Approved</strong> from <strong>Defective</strong> items.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Upload Form -->
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        <div class="mb-4 text-center p-5 border border-2 border-primary border-opacity-50 border-dashed rounded-4 bg-light" id="dropZone" style="transition: all 0.3s ease;">
+                            <i class="fas fa-images fa-3x text-primary mb-3 opacity-50"></i>
+                            <h5 class="text-secondary mb-3 fw-semibold">Drag & Drop your images here</h5>
+                            <p class="text-muted small mb-3">or</p>
+                            <label for="images" class="btn btn-outline-primary px-5 py-2 rounded-pill shadow-sm" style="cursor: pointer;">
+                                Browse Files
+                            </label>
+                            <input type="file" class="d-none" id="images" name="images" multiple required accept="image/png, image/jpeg">
+                            <div class="form-text mt-3" id="fileCountText">Supported formats: JPG, PNG</div>
+                        </div>
+                        
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-bold py-3" id="submitBtn">
+                                <i class="fas fa-magic me-2"></i>Upload and Analyze
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-dashed { border-style: dashed !important; }
+    #dropZone.dragover { background-color: #e9ecef !important; border-color: #0d6efd !important; transform: scale(1.02); }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('images');
+        const fileCountText = document.getElementById('fileCountText');
+        const uploadForm = document.getElementById('uploadForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const dropZone = document.getElementById('dropZone');
+
+        // Update file count display
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                fileCountText.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i> ${this.files.length} file(s) selected</span>`;
+            } else {
+                fileCountText.innerHTML = 'Supported formats: JPG, PNG';
+            }
+        });
+
+        // Show loading state on submit
+        uploadForm.addEventListener('submit', function() {
+            if (fileInput.files.length > 0) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Analyzing AI Model... Please wait';
+                // Need to manually submit if button is disabled instantly
+                uploadForm.submit();
+            }
+        });
+
+        // Drag and drop functionality
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            dropZone.classList.add('dragover');
+        }
+
+        function unhighlight(e) {
+            dropZone.classList.remove('dragover');
+        }
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            
+            // Trigger change event to update text
+            const event = new Event('change');
+            fileInput.dispatchEvent(event);
+        }
+    });
+</script>
+{% endblock %}

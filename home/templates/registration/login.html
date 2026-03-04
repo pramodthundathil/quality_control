@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+    <div class="row w-100 justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden login-card hover-lift">
+                <div class="card-header bg-primary text-white text-center py-5 border-0 position-relative">
+                    <div class="position-absolute opacity-10" style="top: 10px; right: 10px;">
+                        <i class="fas fa-shield-alt fa-5x"></i>
+                    </div>
+                    <div class="position-relative z-1">
+                        <div class="bg-white rounded-circle d-inline-flex px-4 py-4 mb-3 shadow-sm text-primary">
+                            <i class="fas fa-robot fa-2x"></i>
+                        </div>
+                        <h3 class="mb-1 fw-bold">Welcome Back</h3>
+                        <p class="mb-0 text-white-50">Sign in to access AI QC System</p>
+                    </div>
+                </div>
+                
+                <div class="card-body p-5 bg-white">
+                    <form method="post" id="loginForm">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger px-3 py-2 small fw-semibold text-center rounded-3 mb-4 border-0 bg-danger bg-opacity-10 text-danger" role="alert">
+                                <i class="fas fa-exclamation-circle me-1"></i> Invalid username or password.
+                            </div>
+                        {% endif %}
+
+                        <div class="form-floating mb-4">
+                            <input type="text" name="username" class="form-control rounded-3 border-secondary border-opacity-25 shadow-none focus-primary" id="id_username" placeholder="Username" required autofocus>
+                            <label for="id_username" class="text-muted"><i class="fas fa-user border-end pe-2 me-2"></i>Username</label>
+                        </div>
+                        
+                        <div class="form-floating mb-4">
+                            <input type="password" name="password" class="form-control rounded-3 border-secondary border-opacity-25 shadow-none focus-primary" id="id_password" placeholder="Password" required>
+                            <label for="id_password" class="text-muted"><i class="fas fa-lock border-end pe-2 me-2"></i>Password</label>
+                        </div>
+                        
+                        <div class="d-grid mt-2 mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm py-3 fw-bold" id="submitBtn">
+                                Sign In <i class="fas fa-arrow-right ms-2 small"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer border-0 bg-light text-center py-4">
+                    <small class="text-muted fw-medium d-block"><i class="fas fa-headset me-1 text-primary"></i> Need help? Contact IT Support.</small>
+                    <small class="text-muted opacity-50 d-block mt-1">&copy; 2026 Quality Control AI</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .focus-primary:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15) !important;
+    }
+    
+    .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    }
+    
+    .form-floating > .form-control {
+        padding-top: 1.625rem;
+        padding-bottom: 0.625rem;
+        height: calc(3.5rem + 2px);
+    }
+    
+    .form-floating > label {
+        padding: 1rem 1rem;
+    }
+    
+    .login-card {
+        animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    
+    @keyframes slideUpFade {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const loginForm = document.getElementById('loginForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        loginForm.addEventListener('submit', function(e) {
+            if(loginForm.checkValidity()) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Authenticating...';
+                // The form will submit natively.
+            }
+        });
+    });
+</script>
+{% endblock %}

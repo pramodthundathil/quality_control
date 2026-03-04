@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark">Batch Result #{{ batch.id }}</h2>
+        <small class="text-muted"><i class="far fa-calendar-alt me-1"></i> {{ batch.uploaded_at }}</small>
+    </div>
+    
+    <div>
+        {% if processed < total %}
+            <a href="{% url 'run_inspection' batch.id %}" class="btn btn-lg btn-success shadow-sm"><i class="fas fa-play me-2"></i> Run Analysis</a>
+        {% else %}
+            <!-- <a href="{% url 'report' batch.id %}" class="btn btn-warning shadow-sm"><i class="fas fa-file-alt me-2"></i> Report</a> -->
+            <button onclick="window.print()" class="btn btn-secondary shadow-sm"><i class="fas fa-print me-2"></i> Print</button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100 shadow-sm">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <h6 class="text-uppercase opacity-75">Total Items</h6>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="display-5 fw-bold">{{ total }}</span>
+                    <i class="fas fa-boxes fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100 shadow-sm">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <h6 class="text-uppercase opacity-75">Approved</h6>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="display-5 fw-bold">{{ good }}</span>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white h-100 shadow-sm">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <h6 class="text-uppercase opacity-75">Defective</h6>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="display-5 fw-bold">{{ defective }}</span>
+                    <i class="fas fa-exclamation-triangle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-secondary text-white h-100 shadow-sm">
+             <div class="card-body d-flex flex-column justify-content-between">
+                <h6 class="text-uppercase opacity-75">Progress</h6>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="display-5 fw-bold">{{ processed }}/{{ total }}</span>
+                    <div class="progress w-50" style="height: 6px;">
+                        <div class="progress-bar bg-light" role="progressbar" style="width: {% widthratio processed total 100 %}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if processed < total %}
+<h4 class="mb-3 text-secondary"><i class="fas fa-hourglass-half me-2"></i>Unprocessed Items</h4>
+<div class="row g-4 mb-5">
+    {% for img in images %}
+      {% if not img.processed %}
+      <div class="col-md-3 col-sm-6">
+          <div class="card h-100 shadow-sm border-0">
+              <div class="position-relative">
+                  <img src="{{ img.image.url }}" class="card-img-top" alt="Product" style="height: 200px; object-fit: cover;">
+              </div>
+              <div class="card-body">
+                  <p class="card-text text-muted text-center py-3">
+                      <i class="fas fa-hourglass-half mb-2"></i><br>Waiting for Analysis
+                  </p>
+              </div>
+          </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<h4 class="mb-3 text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Defective Items</h4>
+<div class="row g-4 mb-5">
+    {% for img in defective_images %}
+    <div class="col-md-3 col-sm-6">
+        <div class="card h-100 shadow-sm border-0 border-start border-danger border-5">
+            <div class="position-relative">
+                <img src="{{ img.image.url }}" class="card-img-top" alt="Product" style="height: 200px; object-fit: cover; filter: brightness(0.9)">
+                <div class="position-absolute top-0 end-0 m-2">
+                    <span class="badge bg-danger">DEFECT</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-1">
+                    {{ img.defect_type }}
+                </h5>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <small class="text-muted">Confidence</small>
+                    <span class="fw-bold text-dark">{{ img.confidence|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-success mt-2">No defective items found in this batch.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<h4 class="mb-3 text-success"><i class="fas fa-check-circle me-2"></i>Approved Items</h4>
+<div class="row g-4 mb-4">
+    {% for img in good_images %}
+    <div class="col-md-3 col-sm-6">
+        <div class="card h-100 shadow-sm border-0 border-start border-success border-5">
+            <div class="position-relative">
+                <img src="{{ img.image.url }}" class="card-img-top" alt="Product" style="height: 200px; object-fit: cover; filter: brightness(1)">
+                <div class="position-absolute top-0 end-0 m-2">
+                    <span class="badge bg-success">PASS</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-1">
+                    {{ img.defect_type }}
+                </h5>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <small class="text-muted">Confidence</small>
+                    <span class="fw-bold text-dark">{{ img.confidence|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-warning mt-2">No approved items found in this batch.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

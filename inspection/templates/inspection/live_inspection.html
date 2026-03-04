@@ -1,0 +1,566 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    /* Premium Dark Theme with Glassmorphism */
+    :root {
+        --bg-color: #0f1115;
+        --card-bg: rgba(25, 28, 36, 0.7);
+        --accent-green: #00e676;
+        --accent-red: #ff1744;
+        --accent-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #94a3b8;
+    }
+    
+    body {
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(41, 121, 255, 0.15) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, rgba(0, 230, 118, 0.1) 0px, transparent 50%);
+        background-attachment: fixed;
+    }
+    
+    .glass-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .glass-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-card {
+        padding: 1.5rem;
+        border-radius: 16px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-top: 0.5rem;
+        background: linear-gradient(135deg, #fff, #a0aabf);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .stat-value.defective {
+        background: linear-gradient(135deg, #ff8a80, #ff1744);
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+    
+    .stat-value.good {
+        background: linear-gradient(135deg, #b9f6ca, #00e676);
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    .video-container {
+        position: relative;
+        width: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #000;
+        aspect-ratio: 16/9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+    }
+    
+    video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .pulse-ring {
+        position: relative;
+    }
+    
+    .pulse-ring::before {
+        content: '';
+        position: absolute;
+        left: -10px; top: -10px; right: -10px; bottom: -10px;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+        z-index: -1;
+    }
+    
+    .pulse-ring.offline::before { background: rgba(255, 23, 68, 0.4); animation-name: pulse-red; }
+    .pulse-ring.live::before { background: rgba(0, 230, 118, 0.4); animation-name: pulse-green; }
+    
+    @keyframes pulse-red { 0% { transform: scale(0.9); opacity: 0.7; } 50% { transform: scale(1.1); opacity: 0; } 100% { transform: scale(0.9); opacity: 0; } }
+    @keyframes pulse-green { 0% { transform: scale(0.9); opacity: 0.7; } 50% { transform: scale(1.5); opacity: 0; } 100% { transform: scale(0.9); opacity: 0; } }
+
+    .glow-btn {
+        background: linear-gradient(135deg, #2979ff, #0039cb);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 30px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(41, 121, 255, 0.4);
+        transition: all 0.3s ease;
+    }
+    
+    .glow-btn:hover {
+        box-shadow: 0 6px 20px rgba(41, 121, 255, 0.6);
+        transform: translateY(-1px);
+    }
+
+    .glow-btn.danger {
+        background: linear-gradient(135deg, #ff1744, #b71c1c);
+        box-shadow: 0 4px 15px rgba(255, 23, 68, 0.4);
+    }
+    
+    .log-list {
+        max-height: 480px;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+    
+    .log-list::-webkit-scrollbar { width: 6px; }
+    .log-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+    .log-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+    
+    .log-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+        animation: slideIn 0.3s ease forwards;
+    }
+    
+    .log-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+        transform: translateX(4px);
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scan-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: all 0.3s ease;
+        opacity: 0;
+        pointer-events: none;
+    }
+    
+    .scan-overlay.active {
+        opacity: 1;
+    }
+    
+    .overlay-result {
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 10px 30px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    
+    .overlay-result.defective { background: rgba(255, 23, 68, 0.9); color: white; border: 2px solid #ff5252; }
+    .overlay-result.good { background: rgba(0, 230, 118, 0.9); color: #000; border: 2px solid #69f0ae; }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-0 text-white">Live <span style="color: var(--accent-blue)">AI Vision</span> Check</h2>
+            <p class="text-secondary mb-0">ViT Penetration Defect Analysis Stream</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <div class="d-inline-flex align-items-center bg-dark rounded-pill px-4 py-2 border" style="border-color: rgba(255,255,255,0.1)!important;">
+                <div id="statusDot" class="pulse-ring offline" style="width: 12px; height: 12px; border-radius: 50%; background: var(--accent-red); margin-right: 12px;"></div>
+                <span id="statusText" class="fw-semibold text-white">SYSTEM OFFLINE</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Feed Column -->
+        <div class="col-lg-8">
+            <div class="glass-card mb-4 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0 fw-semibold text-white"><i class="fas fa-video me-2 text-primary"></i> Optical Sensors</h5>
+                    <div>
+                        <button id="startBtn" class="glow-btn"><i class="fas fa-power-off me-2"></i> Initialize Camera</button>
+                        <button id="stopBtn" class="glow-btn danger d-none"><i class="fas fa-stop me-2"></i> Terminate Feed</button>
+                    </div>
+                </div>
+                
+                <div class="video-container" id="videoWrapper">
+                    <video id="videoFeed" autoplay playsinline></video>
+                    <canvas id="canvas" class="d-none"></canvas>
+                    
+                    <div id="placeholder" class="text-center text-secondary">
+                        <i class="fas fa-eye-slash fa-4x mb-3" style="opacity: 0.5;"></i>
+                        <h4>Awaiting Feed initialization</h4>
+                    </div>
+                    
+                    <div id="scanOverlay" class="scan-overlay">
+                        <div id="overlayResult" class="overlay-result">SCANNING...</div>
+                        <div class="mt-3 text-white" id="overlayConf">Confidence: --%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats Row below Video -->
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="glass-card stat-card">
+                        <div class="text-secondary fw-semibold text-uppercase text-xs tracking-wider">Total Scans</div>
+                        <div class="stat-value" id="liveTotal">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card stat-card">
+                        <div class="text-secondary fw-semibold text-uppercase text-xs tracking-wider">Defects Found</div>
+                        <div class="stat-value defective" id="liveDefects">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card stat-card">
+                        <div class="text-secondary fw-semibold text-uppercase text-xs tracking-wider">Good Quality</div>
+                        <div class="stat-value good" id="liveGood">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Live Logging Column -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0 fw-semibold text-white"><i class="fas fa-stream me-2 text-primary"></i> Neural Logs</h5>
+                    <span class="badge bg-primary rounded-pill">Real-time</span>
+                </div>
+                
+                <div class="log-list flex-grow-1" id="logList">
+                    <div class="text-center text-secondary py-5" id="logPlaceholder">
+                        <i class="fas fa-history fa-2x mb-3 opacity-50"></i>
+                        <p>No telemetry data yet. Start feed to begin analysis.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token for Fetch -->
+{% csrf_token %}
+
+<script>
+    const video = document.getElementById('videoFeed');
+    const canvas = document.getElementById('canvas');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const placeholder = document.getElementById('placeholder');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const logList = document.getElementById('logList');
+    const logPlaceholder = document.getElementById('logPlaceholder');
+    const scanOverlay = document.getElementById('scanOverlay');
+    const overlayResult = document.getElementById('overlayResult');
+    const overlayConf = document.getElementById('overlayConf');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    let stream = null;
+    let intervalId = null;
+    let total = 0;
+    let defects = 0;
+    let good = 0;
+    let isProcessing = false;
+    let itemScanned = false; // Tracks if the CURRENT object in view has been counted
+    let lastStatus = null;   // Tracks if the current object was already determined good/bad
+
+    // Start fetching logs right away just in case there are some in DB
+    fetchLogs();
+
+    startBtn.addEventListener('click', async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            video.style.display = 'block';
+            placeholder.style.display = 'none';
+            
+            // Update UI State
+            statusDot.className = 'pulse-ring live';
+            statusDot.style.background = 'var(--accent-green)';
+            statusText.textContent = 'SYSTEM ACTIVE';
+            statusText.style.color = 'var(--accent-green)';
+            
+            startBtn.classList.add('d-none');
+            stopBtn.classList.remove('d-none');
+            
+            // UI feedback
+            overlayResult.innerText = 'CALIBRATING BACKGROUND...';
+            overlayResult.className = 'overlay-result good';
+            overlayConf.innerText = 'Please keep the view empty';
+            scanOverlay.classList.add('active');
+            
+            // Allow 3 seconds for camera to auto-expose before capturing background baseline
+            setTimeout(() => {
+                const context = canvas.getContext('2d');
+                const boxSize = 300;
+                const width = video.videoWidth;
+                const height = video.videoHeight;
+                const startX = Math.max(0, (width - boxSize) / 2);
+                const startY = Math.max(0, (height - boxSize) / 2);
+                const cropWidth = Math.min(boxSize, width);
+                const cropHeight = Math.min(boxSize, height);
+                canvas.width = cropWidth;
+                canvas.height = cropHeight;
+                context.drawImage(video, startX, startY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+                
+                // Save the empty background
+                window.bgFrameDataURL = canvas.toDataURL('image/jpeg', 0.8);
+                
+                scanOverlay.classList.remove('active');
+                
+                // Start processing frames
+                intervalId = setInterval(processFrame, 500);
+            }, 3000);
+            
+        } catch (err) {
+            console.error("Error accessing webcam:", err);
+            alert("Could not access webcam. Please ensure permissions are granted.");
+        }
+    });
+
+    stopBtn.addEventListener('click', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            video.style.display = 'none';
+            placeholder.style.display = 'block';
+            
+            // Revert UI State
+            statusDot.className = 'pulse-ring offline';
+            statusDot.style.background = 'var(--accent-red)';
+            statusText.textContent = 'SYSTEM OFFLINE';
+            statusText.style.color = 'white';
+            
+            startBtn.classList.remove('d-none');
+            stopBtn.classList.add('d-none');
+            
+            clearInterval(intervalId);
+            scanOverlay.classList.remove('active');
+        }
+    });
+
+    async function processFrame() {
+        if (!stream || isProcessing) return;
+        isProcessing = true;
+
+        const context = canvas.getContext('2d');
+        
+        // Define crop region (300x300 center) like in the original Python script
+        const boxSize = 300;
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        
+        if (width === 0 || height === 0) {
+            isProcessing = false;
+            return;
+        }
+
+        const startX = Math.max(0, (width - boxSize) / 2);
+        const startY = Math.max(0, (height - boxSize) / 2);
+        const cropWidth = Math.min(boxSize, width);
+        const cropHeight = Math.min(boxSize, height);
+
+        // Set canvas to the exact crop size
+        canvas.width = cropWidth;
+        canvas.height = cropHeight;
+        
+        // Draw only the cropped portion
+        context.drawImage(video, startX, startY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+        
+        // Draw the visual bounding box on the video overlay
+        const videoWrapperRect = document.getElementById('videoWrapper').getBoundingClientRect();
+        const scaleX = videoWrapperRect.width / width;
+        const scaleY = videoWrapperRect.height / height;
+        
+        let guideBox = document.getElementById('guideBox');
+        if (!guideBox) {
+            guideBox = document.createElement('div');
+            guideBox.id = 'guideBox';
+            guideBox.style.position = 'absolute';
+            guideBox.style.border = '2px dashed rgba(255, 255, 255, 0.7)';
+            guideBox.style.pointerEvents = 'none';
+            document.getElementById('videoWrapper').appendChild(guideBox);
+        }
+        
+        guideBox.style.left = `${startX * scaleX}px`;
+        guideBox.style.top = `${startY * scaleY}px`;
+        guideBox.style.width = `${cropWidth * scaleX}px`;
+        guideBox.style.height = `${cropHeight * scaleY}px`;
+        guideBox.style.display = 'block';
+        
+        // JPEG to save bandwidth, ViT will handle the slight compression fine
+        const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+        
+        try {
+            const res = await fetch('{% url "process_frame" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ 
+                    image: dataURL,
+                    background: window.bgFrameDataURL
+                })
+            });
+            const data = await res.json();
+            
+            if (data.status === 'no_item') {
+                if (itemScanned) {
+                    itemScanned = false;
+                    lastStatus = null;
+                    
+                    // Show CLEAR on the UI
+                    overlayResult.innerText = 'CLEAR';
+                    overlayResult.className = 'overlay-result good';
+                    overlayConf.innerText = 'Waiting for item...';
+                    scanOverlay.classList.add('active');
+                    setTimeout(() => {
+                        if (!itemScanned) scanOverlay.classList.remove('active');
+                    }, 1200);
+                }
+                return; // Do nothing if background is empty, wait for an object
+            }
+            
+            if (data.error) throw new Error(data.error);
+            
+            // We have an object. If it's the first time seeing it, or its status changed:
+            if (!itemScanned || lastStatus !== data.is_defective) {
+                // If it wasn't scanned at all yet, increment stats & logs
+                if (!itemScanned) {
+                    updateStatsUI(data.is_defective);
+                    itemScanned = true;
+                    
+                    if (data.is_defective) {
+                        fetchLogs();
+                    }
+                }
+                
+                lastStatus = data.is_defective;
+                
+                // Show the overlay immediately upon detection or status change
+                flashResult(data);
+            } else if (data.is_defective) {
+                // If it was already scanned AND it's defective, KEEP SHOWING the defective overlay
+                overlayResult.innerText = 'DEFECT DETECTED';
+                overlayResult.className = 'overlay-result defective';
+                overlayConf.innerText = `AI Match Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+                scanOverlay.classList.add('active');
+            } else {
+                // If it's just a good part sitting there, hide overlay after initial flash
+                scanOverlay.classList.remove('active');
+            }
+            
+        } catch (err) {
+            console.error('Frame processing error:', err);
+            
+            // Display error visually on the overlay so it's not hidden
+            overlayResult.innerText = 'SYS ERROR';
+            overlayResult.className = 'overlay-result defective';
+            overlayConf.innerText = err.message || 'Check Console';
+            scanOverlay.classList.add('active');
+            
+            setTimeout(() => {
+                scanOverlay.classList.remove('active');
+            }, 2500);
+            
+        } finally {
+            isProcessing = false;
+        }
+    }
+
+    function updateStatsUI(isDefective) {
+        total++;
+        if (isDefective) defects++; else good++;
+        
+        document.getElementById('liveTotal').innerText = total;
+        document.getElementById('liveDefects').innerText = defects;
+        document.getElementById('liveGood').innerText = good;
+    }
+
+    function flashResult(data) {
+        overlayResult.innerText = data.is_defective ? 'DEFECT DETECTED' : 'CLEAR';
+        overlayResult.className = `overlay-result ${data.is_defective ? 'defective' : 'good'}`;
+        overlayConf.innerText = `AI Match Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+        
+        scanOverlay.classList.add('active');
+        
+        setTimeout(() => {
+            scanOverlay.classList.remove('active');
+        }, 1200);
+    }
+    
+    function fetchLogs() {
+        fetch('{% url "recent_logs_api" %}')
+            .then(res => res.json())
+            .then(data => {
+                if (data.logs && data.logs.length > 0) {
+                    if (logPlaceholder) logPlaceholder.style.display = 'none';
+                    renderLogs(data.logs);
+                }
+            })
+            .catch(err => console.error("Error fetching logs:", err));
+    }
+    
+    function renderLogs(logs) {
+        logList.innerHTML = ''; // Clear current
+        logs.forEach(log => {
+            const colorClass = log.is_defective ? 'text-danger' : 'text-success';
+            const icon = log.is_defective ? 'fa-times-circle' : 'fa-check-circle';
+            const cardEl = document.createElement('div');
+            cardEl.className = 'log-item';
+            cardEl.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas ${icon} ${colorClass} fa-lg me-3"></i>
+                    <div>
+                        <div class="fw-bold text-white">${log.defect_type.toUpperCase()}</div>
+                        <div class="text-secondary small" style="font-size:0.75rem;">Conf: ${(log.confidence * 100).toFixed(1)}%</div>
+                    </div>
+                </div>
+                <div class="text-secondary small font-monospace">${log.timestamp}</div>
+            `;
+            logList.appendChild(cardEl);
+        });
+    }
+</script>
+{% endblock %}

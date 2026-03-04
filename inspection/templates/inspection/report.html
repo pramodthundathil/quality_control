@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'batch_detail' batch.id %}" class="btn btn-secondary">&larr; Back to Batch</a>
+    <button onclick="window.print()" class="btn btn-info float-end">Print Report</button>
+</div>
+
+<div class="card">
+    <div class="card-header text-center">
+        <h2>Inspection Report - Batch #{{ batch.id }}</h2>
+        <small>{{ batch.uploaded_at }}</small>
+    </div>
+    <div class="card-body">
+        <h4>Summary</h4>
+        <ul>
+            {% for img in batch.images.all %}
+                {% if img.is_defective %}
+                    <li>Image {{ img.id }}: <strong class="text-danger">{{ img.defect_type }}</strong> ({{ img.confidence|floatformat:2 }})</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+        
+        <p>Total Images: {{ batch.images.count }}</p>
+    </div>
+</div>
+{% endblock %}
